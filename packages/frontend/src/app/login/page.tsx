@@ -1,78 +1,178 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useAuthStore } from '@/store';
+
+type LoginStep = 'credentials' | 'loading' | 'done';
+
+const ROLES_DISPLAY: Record<string, string> = {
+  user: 'Property Owner / Buyer',
+  surveyor: 'Licensed Surveyor (NIS)',
+  lawyer: 'Estate Lawyer',
+  government_officer: 'Government Officer',
+  admin: 'Administrator',
+};
+
 export default function LoginPage() {
+  const router = useRouter();
+  const { setUser } = useAuthStore();
+  const [step, setStep] = useState<LoginStep>('credentials');
+  const [showPw, setShowPw] = useState(false);
+  const [error, setError] = useState('');
+  const [form, setForm] = useState({ email: '', password: '' });
+
+  const handleSubmit = async () => {
+    if (!form.email || !form.password) {
+      setError('Please enter your email and password.');
+      return;
+    }
+    setError('');
+    setStep('loading');
+    // Simulate auth — replace with real API call
+    await new Promise(r => setTimeout(r, 1400));
+    setUser({
+      id: 'usr_demo_001',
+      email: form.email,
+      name: 'Demo User',
+      role: 'user',
+      isVerified: true,
+    });
+    setStep('done');
+    router.push('/dashboard');
+  };
+
   return (
-    <div className="container flex min-h-[80vh] items-center justify-center py-12">
+    <div className="flex min-h-[92vh] items-center justify-center bg-[#F7F4EF] dark:bg-[#0A1628] px-4 py-16">
       <div className="w-full max-w-md">
+
+        {/* Logo mark */}
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-brand-deepBlue">
-            <span className="text-lg font-bold text-brand-gold">OV</span>
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-[#0F2240]">
+            <span className="text-lg font-bold text-[#C9A84C]">OV</span>
           </div>
-          <h1 className="text-2xl font-bold text-brand-deepBlue dark:text-white">Welcome Back</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Sign in to your ÒsánVault account</p>
+          <h1 className="text-2xl font-bold text-[#0F2240] dark:text-white">Welcome back</h1>
+          <p className="mt-1.5 text-sm text-[#6B7280] dark:text-white/50">
+            Sign in to your Òsánvault Verify account
+          </p>
         </div>
 
-        <div className="rounded-lg border bg-card p-8 shadow-sm">
-          <form className="space-y-4">
+        <div className="rounded-xl border border-[#E8E0D0] bg-white p-8 dark:border-white/8 dark:bg-[#0D1B30]">
+
+          {/* Wallet connect — top option */}
+          <button className="mb-6 flex w-full items-center justify-center gap-3 rounded-lg border border-[#E8E0D0] bg-[#F7F4EF] py-3 text-sm font-medium text-[#0F2240] transition-colors hover:bg-[#EDE9E0] dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/8">
+            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="6" width="20" height="14" rx="2" stroke="#C9A84C" strokeWidth="1.5"/>
+              <path d="M16 13a1 1 0 110 2 1 1 0 010-2z" fill="#C9A84C"/>
+              <path d="M2 10h20" stroke="#C9A84C" strokeWidth="1.5"/>
+            </svg>
+            Connect Wallet (Web3 Sign-In)
+          </button>
+
+          <div className="relative mb-6">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-[#E8E0D0] dark:border-white/8" />
+            </div>
+            <div className="relative flex justify-center">
+              <span className="bg-white px-3 text-xs text-[#9CA3AF] dark:bg-[#0D1B30] dark:text-white/40">
+                or sign in with email
+              </span>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {/* Email */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-foreground">Email</label>
+              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#6B7280] dark:text-white/50">
+                Email Address
+              </label>
               <input
                 type="email"
+                autoComplete="email"
                 placeholder="you@example.com"
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                value={form.email}
+                onChange={e => setForm({ ...form, email: e.target.value })}
+                className="w-full rounded-lg border border-[#E8E0D0] bg-[#F7F4EF] px-4 py-2.5 text-sm text-[#0F2240] placeholder:text-[#9CA3AF] focus:border-[#C9A84C] focus:outline-none dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder:text-white/30"
               />
             </div>
+
+            {/* Password */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-foreground">Password</label>
-              <input
-                type="password"
-                placeholder="Enter your password"
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
+              <div className="mb-1.5 flex items-center justify-between">
+                <label className="text-xs font-semibold uppercase tracking-wide text-[#6B7280] dark:text-white/50">
+                  Password
+                </label>
+                <button type="button" className="text-xs text-[#C9A84C] hover:underline">
+                  Forgot password?
+                </button>
+              </div>
+              <div className="relative">
+                <input
+                  type={showPw ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  placeholder="Your password"
+                  value={form.password}
+                  onChange={e => setForm({ ...form, password: e.target.value })}
+                  onKeyDown={e => e.key === 'Enter' && handleSubmit()}
+                  className="w-full rounded-lg border border-[#E8E0D0] bg-[#F7F4EF] px-4 py-2.5 pr-10 text-sm text-[#0F2240] placeholder:text-[#9CA3AF] focus:border-[#C9A84C] focus:outline-none dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder:text-white/30"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPw(v => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#6B7280] dark:text-white/30 dark:hover:text-white/60"
+                >
+                  {showPw ? (
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                    </svg>
+                  ) : (
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                  )}
+                </button>
+              </div>
             </div>
-            <button className="flex h-11 w-full items-center justify-center rounded-md bg-brand-deepBlue px-4 py-2 text-sm font-medium text-white hover:bg-brand-deepBlue/90">
-              Sign In
+
+            {/* Error */}
+            {error && (
+              <p className="rounded-lg bg-red-50 px-4 py-2.5 text-xs text-red-600 dark:bg-red-500/10 dark:text-red-400">
+                {error}
+              </p>
+            )}
+
+            {/* Submit */}
+            <button
+              onClick={handleSubmit}
+              disabled={step === 'loading'}
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F2240] py-3 text-sm font-semibold text-white transition-all hover:bg-[#1A3356] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#C9A84C] dark:text-[#0F2240] dark:hover:bg-[#D4B665]"
+            >
+              {step === 'loading' ? (
+                <>
+                  <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                  </svg>
+                  Signing in…
+                </>
+              ) : 'Sign In →'}
             </button>
-          </form>
-
-          <div className="mt-6 text-center text-sm text-muted-foreground">
-            <p>
-              Don&apos;t have an account?{' '}
-              <a href="/register" className="text-brand-deepBlue hover:underline dark:text-brand-gold">
-                Sign up
-              </a>
-            </p>
           </div>
 
-          <div className="mt-6">
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
-              </div>
-            </div>
-
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <button className="flex items-center justify-center gap-2 rounded-md border border-input px-3 py-2 text-sm hover:bg-muted">
-                <svg className="h-5 w-5" viewBox="0 0 24 24">
-                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
-                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
-                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-                </svg>
-                Google
-              </button>
-              <button className="flex items-center justify-center gap-2 rounded-md border border-input px-3 py-2 text-sm hover:bg-muted">
-                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="#627EEA">
-                  <path d="M12 0L2 12l10 4 10-4L12 0z"/>
-                  <path d="M12 19.5L2 15l10 4 10-4-10 4z" opacity="0.6"/>
-                  <path d="M12 24L2 20l10 4L22 20l-10 4z" opacity="0.2"/>
-                </svg>
-                Wallet
-              </button>
-            </div>
-          </div>
+          <p className="mt-6 text-center text-sm text-[#6B7280] dark:text-white/50">
+            No account yet?{' '}
+            <Link href="/register" className="font-semibold text-[#C9A84C] hover:underline">
+              Create one free
+            </Link>
+          </p>
         </div>
+
+        {/* Trust note */}
+        <p className="mt-6 text-center text-xs text-[#9CA3AF] dark:text-white/30">
+          Secured by Polygon blockchain · No land data stored without your consent
+        </p>
       </div>
     </div>
   );
