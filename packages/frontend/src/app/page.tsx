@@ -1,264 +1,275 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 
-const stats = [
-  { label: 'Documents Registered', value: '12,450+' },
-  { label: 'Verifications Completed', value: '45,200+' },
-  { label: 'Fraud Detected', value: '890+' },
-  { label: 'Active Users', value: '3,200+' },
+const FRAUD_STATS = [
+  { value: '$4B', label: 'lost to land fraud annually in Nigeria' },
+  { value: '97%', label: 'of Nigerian land has no formal title' },
+  { value: '₦36T', label: 'locked in dead capital from title disputes' },
+  { value: '1,577+', label: 'fraud petitions in Lagos since 2020' },
 ];
 
-const features = [
+const FEATURES = [
   {
-    title: 'Blockchain Security',
-    description:
-      'Every document is hashed using SHA-256 and stored immutably on the Polygon blockchain. Tamper-proof by design.',
-    icon: (
-      <svg className="h-6 w-6 text-brand-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-      </svg>
-    ),
+    eyebrow: 'SHA-256 + Polygon',
+    title: 'Immutable document fingerprint',
+    body: 'Every document is cryptographically hashed and anchored on-chain. No registry official, no developer, no government can alter or delete it.',
+    accent: '#C9A84C',
   },
   {
-    title: 'Instant Verification',
-    description:
-      'Upload a document and verify its authenticity in seconds. Just scan the QR code or upload the file to check its integrity.',
-    icon: (
-      <svg className="h-6 w-6 text-brand-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-    ),
+    eyebrow: 'AI Fraud Engine',
+    title: 'Risk score before you buy',
+    body: 'Duplicate detection, Omonile conflict zones, ownership chain anomalies, forged stamp patterns — combined into a single 0–100 risk score.',
+    accent: '#E05A2B',
   },
   {
-    title: 'Fraud Detection',
-    description:
-      'Advanced algorithms detect duplicate documents, forged signatures, and suspicious transfers. Real-time alerts for potential fraud.',
-    icon: (
-      <svg className="h-6 w-6 text-brand-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-      </svg>
-    ),
+    eyebrow: 'KYC + Title Linked',
+    title: 'Person and property, one record',
+    body: 'BVN/NIN-verified owner identity is anchored to the document hash. No more impersonation. No more ghost sellers.',
+    accent: '#2A7A4B',
   },
   {
-    title: 'Ownership History',
-    description:
-      'Track complete chain of ownership for any property document. Know every transfer, from initial registration to current owner.',
-    icon: (
-      <svg className="h-6 w-6 text-brand-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-      </svg>
-    ),
+    eyebrow: 'Open Verification API',
+    title: 'Banks and lenders can check instantly',
+    body: 'Any institution — mortgage bank, fintech lender, notary — can call our public API to verify a property title in milliseconds, not weeks.',
+    accent: '#1E3A5F',
   },
 ];
 
-const howItWorks = [
-  {
-    step: '01',
-    title: 'Upload Document',
-    description: 'Upload your property document (title, deed, survey plan, etc.) to our secure platform.',
-  },
-  {
-    step: '02',
-    title: 'Blockchain Registration',
-    description: 'A SHA-256 hash of your document is stored immutably on the Polygon blockchain.',
-  },
-  {
-    step: '03',
-    title: 'Get QR Certificate',
-    description: 'Receive a QR code certificate that proves your document&apos;s authenticity and ownership.',
-  },
-  {
-    step: '04',
-    title: 'Verify Anywhere',
-    description: 'Anyone can scan the QR or upload the document to instantly verify it&apos;s authentic.',
-  },
+const DOCUMENT_TYPES = [
+  'Certificate of Occupancy',
+  'Deed of Assignment',
+  'Survey Plan',
+  'Governor\'s Consent',
+  'Power of Attorney',
+  'Building Plan Approval',
 ];
 
-const testimonials = [
-  {
-    quote: 'ÒsánVault saved us from a major land fraud. We verified a title before purchase and discovered it was already sold to someone else.',
-    author: 'Chief Adebayo O.',
-    title: 'Property Buyer, Lagos',
-  },
-  {
-    quote: 'As a surveyor, I can now issue digital survey plans that clients can verify instantly. No more forged plans.',
-    author: 'Surveyor Emeka N.',
-    title: 'NIS Member, Abuja',
-  },
-  {
-    quote: 'We integrated ÒsánVault into our bank&apos;s collateral verification process. Reduced fraud by 80%.',
-    author: 'Dr. Funke A.',
-    title: 'Risk Manager, GTBank',
-  },
+const STEPS = [
+  { label: 'Upload document', sub: 'PDF, JPEG, PNG accepted' },
+  { label: 'SHA-256 hash computed', sub: 'In your browser, never leaves your device raw' },
+  { label: 'Hash anchored on Polygon', sub: 'Immutable, public, permanent' },
+  { label: 'Risk score generated', sub: 'Fraud engine checks 12 signal types' },
+  { label: 'QR certificate issued', sub: 'Anyone can verify with a scan' },
 ];
 
 export default function HomePage() {
-  const [email, setEmail] = useState('');
+  const [activeDoc, setActiveDoc] = useState(0);
+  const [ticker, setTicker] = useState(0);
+
+  useEffect(() => {
+    const t = setInterval(() => setTicker(n => n + 1), 2800);
+    return () => clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    setActiveDoc(ticker % DOCUMENT_TYPES.length);
+  }, [ticker]);
 
   return (
-    <div className="flex flex-col">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-brand-deepBlue via-brand-deepBlueDark to-brand-deepBlue py-20 lg:py-28">
-        <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center opacity-10" />
-        <div className="container relative z-10">
-          <div className="mx-auto max-w-3xl text-center">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm text-white/80">
-              <span className="h-2 w-2 rounded-full bg-green-400 animate-pulse" />
-              Polygon Blockchain Network
+    <div className="flex flex-col bg-white dark:bg-[#0A1628]">
+
+      {/* ── HERO ── */}
+      <section className="relative min-h-[92vh] flex items-center overflow-hidden bg-[#0F2240]">
+        {/* Subtle grid lines */}
+        <div className="absolute inset-0 opacity-[0.04]"
+          style={{ backgroundImage: 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)', backgroundSize: '60px 60px' }} />
+
+        {/* Gold accent bar — the signature element */}
+        <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-transparent via-[#C9A84C] to-transparent" />
+
+        <div className="container relative z-10 py-24">
+          <div className="max-w-4xl">
+
+            {/* Network pill */}
+            <div className="mb-8 inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs text-white/60 backdrop-blur-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-green-400 animate-pulse" />
+              Live on Polygon — Amoy Testnet
+              <span className="ml-1 h-3 w-px bg-white/20" />
+              <span className="text-white/40">DocumentRegistry.sol deployed</span>
             </div>
-            <h1 className="mb-6 text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Verify Before You{' '}
-              <span className="text-brand-gold">Buy</span>
+
+            {/* Headline */}
+            <h1 className="mb-6 text-5xl font-bold leading-[1.1] tracking-tight text-white lg:text-7xl">
+              Verify Before
+              <br />
+              <span className="text-[#C9A84C]">You Buy.</span>
             </h1>
-            <p className="mx-auto mb-8 max-w-2xl text-lg text-white/70">
-              Nigeria&apos;s first blockchain-backed property document verification platform.
-              Stop land fraud. Verify land titles, deeds, and property documents instantly.
+
+            {/* Rotating document type */}
+            <p className="mb-3 text-lg text-white/50">
+              Nigeria's only blockchain-anchored verification for your
             </p>
-            <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
+            <div className="mb-10 h-10 overflow-hidden">
+              {DOCUMENT_TYPES.map((doc, i) => (
+                <div
+                  key={doc}
+                  className="h-10 flex items-center text-2xl font-semibold text-[#C9A84C] transition-all duration-500"
+                  style={{
+                    transform: `translateY(${(i - activeDoc) * 40}px)`,
+                    opacity: i === activeDoc ? 1 : 0,
+                    position: i === 0 ? 'relative' : 'absolute',
+                  }}
+                >
+                  {doc}
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap gap-4">
               <Link href="/verify">
-                <Button size="lg" className="bg-brand-gold text-brand-deepBlue hover:bg-brand-goldLight font-semibold">
-                  Verify a Document
-                </Button>
+                <button className="inline-flex h-13 items-center rounded-md bg-[#C9A84C] px-8 py-4 text-sm font-semibold text-[#0F2240] transition-all hover:bg-[#D4B665] active:scale-[0.98]">
+                  Verify a Document →
+                </button>
               </Link>
               <Link href="/register">
-                <Button size="lg" variant="outline" className="border-white/20 text-white hover:bg-white/10">
-                  Get Started Free
-                </Button>
+                <button className="inline-flex h-13 items-center rounded-md border border-white/15 bg-white/5 px-8 py-4 text-sm font-medium text-white transition-all hover:bg-white/10">
+                  Register Your Property
+                </button>
               </Link>
             </div>
           </div>
 
-          {/* Stats */}
-          <div className="mt-16 grid grid-cols-2 gap-4 md:grid-cols-4">
-            {stats.map((stat) => (
-              <div key={stat.label} className="rounded-lg border border-white/10 bg-white/5 p-4 text-center backdrop-blur-sm">
-                <div className="text-2xl font-bold text-brand-gold">{stat.value}</div>
-                <div className="mt-1 text-sm text-white/60">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="py-20">
-        <div className="container">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
-            <h2 className="mb-4 text-3xl font-bold text-brand-deepBlue dark:text-white">
-              Why Choose ÒsánVault?
-            </h2>
-            <p className="text-muted-foreground">
-              Our platform combines blockchain technology with user-friendly tools to make property verification accessible to everyone.
-            </p>
-          </div>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {features.map((feature) => (
-              <Card key={feature.title} className="border-0 bg-white shadow-md dark:bg-brand-deepBlueDark">
-                <CardContent className="p-6">
-                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-brand-deepBlue/10 dark:bg-white/10">
-                    {feature.icon}
-                  </div>
-                  <h3 className="mb-2 font-semibold text-brand-deepBlue dark:text-white">
-                    {feature.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">{feature.description}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works */}
-      <section className="bg-muted/50 py-20 dark:bg-brand-deepBlueDark/50">
-        <div className="container">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
-            <h2 className="mb-4 text-3xl font-bold text-brand-deepBlue dark:text-white">
-              How It Works
-            </h2>
-            <p className="text-muted-foreground">
-              Four simple steps to secure your property documents on the blockchain.
-            </p>
-          </div>
-          <div className="grid gap-8 md:grid-cols-4">
-            {howItWorks.map((item) => (
-              <div key={item.step} className="relative text-center">
-                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-deepBlue text-xl font-bold text-brand-gold">
-                  {item.step}
-                </div>
-                <h3 className="mb-2 font-semibold text-brand-deepBlue dark:text-white">
-                  {item.title}
-                </h3>
-                <p className="text-sm text-muted-foreground">{item.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="py-20">
-        <div className="container">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
-            <h2 className="mb-4 text-3xl font-bold text-brand-deepBlue dark:text-white">
-              Trusted by Professionals
-            </h2>
-            <p className="text-muted-foreground">
-              Hear from our users across Nigeria&apos;s real estate ecosystem.
-            </p>
-          </div>
-          <div className="grid gap-6 md:grid-cols-3">
-            {testimonials.map((testimonial) => (
-              <Card key={testimonial.author} className="border-0 bg-white shadow-md dark:bg-brand-deepBlueDark">
-                <CardContent className="p-6">
-                  <svg className="mb-4 h-8 w-8 text-brand-gold/50" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10H14.017zM0 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151C7.546 6.068 5.983 8.789 5.983 11H10v10H0z" />
-                  </svg>
-                  <p className="mb-4 text-sm italic text-muted-foreground">
-                    {testimonial.quote}
-                  </p>
-                  <div>
-                    <div className="text-sm font-semibold text-brand-deepBlue dark:text-white">
-                      {testimonial.author}
-                    </div>
-                    <div className="text-xs text-muted-foreground">{testimonial.title}</div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="bg-gradient-to-r from-brand-deepBlue to-brand-deepBlueDark py-20">
-        <div className="container">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="mb-4 text-3xl font-bold text-white">
-              Ready to Secure Your Property Documents?
-            </h2>
-            <p className="mb-8 text-white/70">
-              Join thousands of Nigerians already protecting their property investments with blockchain technology.
-            </p>
-            <div className="mx-auto flex max-w-md flex-col gap-3 sm:flex-row">
-              <input
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="flex-1 rounded-md border border-white/20 bg-white/10 px-4 py-3 text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-brand-gold"
-              />
-              <Button className="bg-brand-gold text-brand-deepBlue hover:bg-brand-goldLight font-semibold whitespace-nowrap">
-                Get Started
-              </Button>
+          {/* Fraud stat — right column on desktop */}
+          <div className="mt-16 lg:absolute lg:right-12 lg:top-1/2 lg:-translate-y-1/2 lg:mt-0 lg:w-72">
+            <div className="rounded-xl border border-white/8 bg-white/4 p-6 backdrop-blur-sm">
+              <p className="mb-1 text-xs font-medium uppercase tracking-widest text-[#C9A84C]">The Problem</p>
+              <p className="text-4xl font-bold text-white">$4B</p>
+              <p className="mt-1 text-sm text-white/50">lost annually to Nigerian land fraud</p>
+              <div className="mt-4 h-px bg-white/8" />
+              <p className="mt-4 text-xs text-white/40">
+                Only 3% of Nigerian land has a formal title. Òsánvault Verify creates the missing trust layer.
+              </p>
             </div>
           </div>
         </div>
       </section>
+
+      {/* ── STATS TICKER ── */}
+      <section className="border-y border-[#E8E0D0] bg-[#F7F4EF] dark:border-white/8 dark:bg-[#0A1628]">
+        <div className="container grid grid-cols-2 gap-px md:grid-cols-4">
+          {FRAUD_STATS.map((s) => (
+            <div key={s.value} className="py-8 px-6 text-center">
+              <div className="text-3xl font-bold text-[#0F2240] dark:text-white">{s.value}</div>
+              <div className="mt-1 text-xs text-[#6B7280] dark:text-white/50">{s.label}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── HOW IT WORKS ── */}
+      <section className="py-24 bg-white dark:bg-[#0A1628]">
+        <div className="container">
+          <div className="mb-16 max-w-xl">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-[#C9A84C]">The Process</p>
+            <h2 className="text-4xl font-bold text-[#0F2240] dark:text-white leading-tight">
+              From document to<br />blockchain proof in minutes
+            </h2>
+          </div>
+
+          <div className="relative">
+            {/* Connecting line */}
+            <div className="absolute left-6 top-8 bottom-8 w-px bg-[#E8E0D0] dark:bg-white/8 hidden md:block" />
+
+            <div className="space-y-0">
+              {STEPS.map((step, i) => (
+                <div key={step.label} className="flex gap-8 group">
+                  <div className="relative flex flex-col items-center">
+                    <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[#C9A84C] bg-white dark:bg-[#0A1628] text-sm font-bold text-[#C9A84C]">
+                      {String(i + 1).padStart(2, '0')}
+                    </div>
+                  </div>
+                  <div className="pb-10 pt-2.5">
+                    <p className="font-semibold text-[#0F2240] dark:text-white">{step.label}</p>
+                    <p className="mt-0.5 text-sm text-[#6B7280] dark:text-white/50">{step.sub}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── FEATURES ── */}
+      <section className="py-24 bg-[#F7F4EF] dark:bg-[#0D1B30]">
+        <div className="container">
+          <div className="mb-16 max-w-xl">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-[#C9A84C]">What We Built</p>
+            <h2 className="text-4xl font-bold text-[#0F2240] dark:text-white leading-tight">
+              What nobody else<br />has built yet
+            </h2>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {FEATURES.map((f) => (
+              <div key={f.title} className="group rounded-xl border border-[#E8E0D0] bg-white p-8 transition-shadow hover:shadow-lg dark:border-white/8 dark:bg-[#0A1628]">
+                <div className="mb-1 text-xs font-semibold uppercase tracking-widest" style={{ color: f.accent }}>
+                  {f.eyebrow}
+                </div>
+                <h3 className="mb-3 text-xl font-bold text-[#0F2240] dark:text-white">{f.title}</h3>
+                <p className="text-sm leading-relaxed text-[#6B7280] dark:text-white/55">{f.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── WHO IT'S FOR ── */}
+      <section className="py-24 bg-white dark:bg-[#0A1628]">
+        <div className="container">
+          <div className="mb-16 max-w-xl">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-[#C9A84C]">Who Uses This</p>
+            <h2 className="text-4xl font-bold text-[#0F2240] dark:text-white leading-tight">
+              Built for every player<br />in the chain
+            </h2>
+          </div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { role: 'Property Buyers', desc: 'Verify a title before wiring a single naira. Know if a C of O is real, if the land has been sold before, and if the seller is who they say they are.' },
+              { role: 'Diaspora Investors', desc: 'Buy Nigerian land from London, Toronto, or Houston with the same confidence as being on the ground. Every document verified, on-chain, in minutes.' },
+              { role: 'Estate Lawyers', desc: 'Issue digital due diligence reports backed by blockchain proof. No more disputed paper searches. Your opinion, anchored to an immutable record.' },
+              { role: 'Banks & Mortgage Lenders', desc: 'Call our API to verify collateral before approving any property-backed loan. Automated, instant, auditable.' },
+              { role: 'Estate Surveyors', desc: 'Issue digital survey plans registered on-chain. Clients can verify your work is unaltered from the moment you issued it.' },
+              { role: 'Real Estate Developers', desc: 'Register every allocation on-chain. Eliminate double-allocation disputes. Every buyer gets cryptographic proof of their plot.' },
+            ].map((item) => (
+              <div key={item.role} className="rounded-xl border border-[#E8E0D0] p-6 dark:border-white/8">
+                <p className="mb-2 font-semibold text-[#0F2240] dark:text-white">{item.role}</p>
+                <p className="text-sm text-[#6B7280] leading-relaxed dark:text-white/55">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── CTA ── */}
+      <section className="py-24 bg-[#0F2240]">
+        <div className="container text-center">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-[#C9A84C]">Get Started</p>
+          <h2 className="mb-4 text-4xl font-bold text-white">
+            The document either checks out<br />or it doesn't. Find out now.
+          </h2>
+          <p className="mb-10 text-white/50 max-w-lg mx-auto">
+            No login required to verify. Upload any Nigerian property document and get a blockchain-anchored result in under 60 seconds.
+          </p>
+          <div className="flex flex-wrap justify-center gap-4">
+            <Link href="/verify">
+              <button className="inline-flex items-center rounded-md bg-[#C9A84C] px-8 py-4 text-sm font-semibold text-[#0F2240] hover:bg-[#D4B665] transition-all">
+                Verify a Document Free →
+              </button>
+            </Link>
+            <Link href="/register">
+              <button className="inline-flex items-center rounded-md border border-white/15 bg-white/5 px-8 py-4 text-sm font-medium text-white hover:bg-white/10 transition-all">
+                Register & Protect Your Property
+              </button>
+            </Link>
+          </div>
+          <p className="mt-8 text-xs text-white/30">
+            Powered by Polygon blockchain · SHA-256 document hashing · Built by Òsánvault Africa Ltd.
+          </p>
+        </div>
+      </section>
+
     </div>
   );
 }
