@@ -6,9 +6,16 @@ on:
     paths:
       - 'packages/backend/**'
       - 'packages/shared/**'
+      - 'eslint.config.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/backend-ci.yml'
       - 'package.json'
       - 'tsconfig.base.json'
       - 'docker-compose.yml'
+      - 'package-lock.json'
+      - 'eslint.config.js'
+      - '.github/workflows/backend-ci.yml'
   pull_request:
     branches: [main]
     paths:
