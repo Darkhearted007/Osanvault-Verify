@@ -6,9 +6,16 @@ on:
     paths:
       - 'packages/backend/**'
       - 'packages/shared/**'
+      - 'eslint.config.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/backend-ci.yml'
       - 'package.json'
       - 'tsconfig.base.json'
       - 'docker-compose.yml'
+      - 'package-lock.json'
+      - 'eslint.config.js'
+      - '.github/workflows/backend-ci.yml'
   pull_request:
     branches: [main]
     paths:
@@ -33,17 +40,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci --ignore-scripts
+        run: npm install --ignore-scripts
 
       - name: Build shared types
         run: npm run build:shared
 
       - name: Lint backend
         run: npm run lint -w packages/backend
-        continue-on-error: true
 
       - name: Type check
         run: npx tsc --noEmit -p packages/backend/tsconfig.json
