@@ -34,6 +34,8 @@ export default () => ({
     explorerUrl: process.env.EXPLORER_URL ?? 'https://amoy.polygonscan.com',
     networkName: process.env.NETWORK_NAME ?? 'Polygon Amoy Testnet',
     privateKey: process.env.WALLET_PRIVATE_KEY ?? '',
+    // Explicit opt-in; never enable blockchain writes by default.
+    writesEnabled: process.env.BLOCKCHAIN_WRITES_ENABLED === 'true',
   },
 
   storage: {

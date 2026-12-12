@@ -1,6 +1,9 @@
-import { Controller, Get, Post, Body, Param, HttpCode, HttpStatus } from '@nestjs/common';
-import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { Controller, Get, Post, Body, Param, HttpCode, HttpStatus, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
+import { UserRole } from '@osanvault/shared';
 import { BlockchainService } from './blockchain.service';
+import { JwtAuthGuard, RolesGuard } from '../../common/guards/roles.guard';
+import { Roles } from '../../common/decorators/roles.decorator';
 
 @ApiTags('Blockchain')
 @Controller('blockchain')
@@ -13,9 +16,14 @@ export class BlockchainController {
     return this.blockchainService.getHealth();
   }
 
+  // Blockchain writes remain disabled unless explicitly enabled by an operator.
+  // When enabled, both a valid JWT and the ADMIN role are required.
   @Post('register')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Register a document hash on the blockchain' })
+  @ApiOperation({ summary: 'Register a document hash on the blockchain (admin only; feature-flagged)' })
   async registerDocument(
     @Body('fileHash') fileHash: string,
     @Body('metadataUri') metadataUri: string,
@@ -41,8 +49,11 @@ export class BlockchainController {
   }
 
   @Post('revoke/:tokenId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Revoke a document on the blockchain' })
+  @ApiOperation({ summary: 'Revoke a document on the blockchain (admin only; feature-flagged)' })
   async revokeDocument(@Param('tokenId') tokenId: number) {
     return this.blockchainService.revokeDocument(tokenId);
   }
