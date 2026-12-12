@@ -48,17 +48,49 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install dependencies
-        run: npm install --ignore-scripts
+      - name: Install, build, lint and type-check with captured diagnostics
+        shell: bash
+        run: |
+          set -u
+          mkdir -p ci-diagnostics
+          echo "Node: $(node --version)" | tee ci-diagnostics/environment.txt
+          echo "npm: $(npm --version)" | tee -a ci-diagnostics/environment.txt
 
-      - name: Build shared types
-        run: npm run build:shared
+          run_stage() {
+            stage="$1"
+            shift
+            log="ci-diagnostics/${stage}.log"
+            echo "::group::${stage}"
+            "$@" >"$log" 2>&1
+            status=$?
+            cat "$log"
+            echo "::endgroup::"
+            if [ "$status" -ne 0 ]; then
+              {
+                echo "## CI failure: ${stage}"
+                echo "Command exit code: ${status}"
+                echo 'Last 160 lines of captured output:'
+                echo '~~~text'
+                tail -n 160 "$log"
+                echo '~~~'
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit "$status"
+            fi
+          }
 
-      - name: Lint backend
-        run: npm run lint -w packages/backend
+          run_stage install-dependencies npm install --ignore-scripts
+          run_stage build-shared npm run build:shared
+          run_stage backend-lint npm run lint -w packages/backend
+          run_stage backend-typecheck npx tsc --noEmit -p packages/backend/tsconfig.json
 
-      - name: Type check
-        run: npx tsc --noEmit -p packages/backend/tsconfig.json
+      - name: Upload CI diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-ci-diagnostics
+          path: ci-diagnostics/
+          if-no-files-found: warn
+          retention-days: 7
 
   # ========================================
   # Unit Tests
