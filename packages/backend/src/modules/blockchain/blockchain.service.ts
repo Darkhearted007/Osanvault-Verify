@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, ForbiddenException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ethers } from 'ethers';
 import * as fs from 'fs';
@@ -67,6 +67,15 @@ export class BlockchainService implements OnModuleInit {
     await this.initializeProvider();
   }
 
+  /** Defense in depth: controller authorization is not the only write boundary. */
+  private assertBlockchainWritesEnabled(): void {
+    if (this.configService.get<boolean>('blockchain.writesEnabled', false) !== true) {
+      throw new ForbiddenException(
+        'Blockchain write operations are disabled. Enable BLOCKCHAIN_WRITES_ENABLED only after operational security approval.',
+      );
+    }
+  }
+
   private async initializeProvider() {
     const rpcUrl = this.configService.get<string>('blockchain.rpcUrl');
     const privateKey = this.configService.get<string>('blockchain.privateKey');
@@ -106,6 +115,7 @@ export class BlockchainService implements OnModuleInit {
     tokenId: number;
     blockNumber: number;
   }> {
+    this.assertBlockchainWritesEnabled();
     if (!this.contract || !this.signer) {
       throw new Error('Blockchain not configured. Check RPC URL and private key.');
     }
@@ -178,6 +188,7 @@ export class BlockchainService implements OnModuleInit {
    * Revoke a document on the blockchain
    */
   async revokeDocument(tokenId: number): Promise<{ txHash: string }> {
+    this.assertBlockchainWritesEnabled();
     if (!this.contract || !this.signer) {
       throw new Error('Blockchain not configured');
     }
